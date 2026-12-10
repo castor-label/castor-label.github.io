@@ -76,7 +76,7 @@ dialog{max-width:min(92vw,410px);border:2px solid #75b8ce;border-radius:20px;col
   --card:#d7edff;--mark:#357a9b;
   position:relative;isolation:isolate;overflow:hidden;min-height:79px;
   display:grid;align-content:center;justify-items:start;gap:2px;
-  padding:9px 7px 14px 10px;background:var(--card);color:#183f46;
+  padding:9px 7px 9px 10px;background:var(--card);color:#183f46;
   border:1px solid var(--mark);border-radius:15px;box-shadow:0 2px 0 var(--mark);
   text-align:left;
 }
@@ -92,8 +92,6 @@ dialog{max-width:min(92vw,410px);border:2px solid #75b8ce;border-radius:20px;col
 .region-card svg{opacity:.43}
 .region-name{font-size:clamp(15px,4.25vw,19px);font-weight:850;line-height:1.2}
 
-.region-progress{position:absolute;bottom:7px;left:10px;right:10px;height:4px;border-radius:4px;background:#ffffffa8}
-.region-progress::after{content:"";display:block;width:var(--progress);height:100%;background:var(--mark);border-radius:inherit}
 
 /* Keep gameplay free from browser double-tap zoom and iOS long-press callouts. */
 html,body{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -109,6 +107,9 @@ button img,#home img{-webkit-user-drag:none}
  #app{height:100svh}
  #home{height:100svh}
 }
+
+.region-size{font-size:12px;font-weight:750}
+.map svg,.map svg *{-webkit-tap-highlight-color:transparent}
 </style></head><body><div class="title-scene" aria-hidden="true"></div>
 <main id="app">
 <section id="home" aria-label="都道府県クエスト">
@@ -257,8 +258,8 @@ function learnMenu(){
  const grid=document.createElement("div");grid.className="region-grid";body.append(grid);
  regions.forEach((name,r)=>{
   const group=members(r);
-  const seen=group.filter(id=>records.seen.includes(id)).length;
-  const card=button('<span class="region-name">'+name+'</span>',()=>{enlarged=true;learn(group[0])},grid,"btn region-card");
+  const unit=["道","県","都県","県","府県","県","県","県"][r];
+  const card=button('<span class="region-name">'+name+'</span> <span class="region-size">'+group.length+unit+'</span>',()=>{enlarged=true;learn(group[0])},grid,"btn region-card");
   card.dataset.region=r;
   const svg=$("#atlas").content.firstElementChild.cloneNode(true);
   svg.setAttribute("aria-hidden","true");
@@ -279,7 +280,6 @@ function learnMenu(){
   }
   const bounds=outline.getBBox();
   svg.setAttribute("viewBox",[bounds.x-14,bounds.y-14,bounds.width+28,bounds.height+28].join(" "));
-  const bar=document.createElement("span");bar.className="region-progress";bar.setAttribute("role","progressbar");bar.setAttribute("aria-label",name+"の学習進捗");bar.setAttribute("aria-valuenow",seen);bar.setAttribute("aria-valuemax",group.length);bar.style.setProperty("--progress",seen/group.length*100+"%");card.append(bar);
  });
 }
 function learn(id){
