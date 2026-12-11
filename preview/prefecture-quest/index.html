@@ -173,10 +173,12 @@ button img,#home img{-webkit-user-drag:none}
  background:currentColor;transform:translate(-50%,-50%) rotate(45deg)
 }
 .answer-burst-wrong .burst-mark::after{transform:translate(-50%,-50%) rotate(-45deg)}
-.answer-burst .companions{
+.answer-burst .burst-characters{
+ background:url("answer-reactions.webp") 0 0 / 200% 100% no-repeat;
  position:relative;width:min(49vw,30dvh,200px);height:min(49vw,30dvh,200px);
  margin:-6% auto 0;filter:drop-shadow(0 3px 4px #172c4459)
 }
+.answer-burst-wrong .burst-characters{background-position:100% 0}
 @keyframes answer-burst-in{
  0%{opacity:0;transform:scale(.8)}
  17%{opacity:1;transform:scale(1.04)}
@@ -184,7 +186,7 @@ button img,#home img{-webkit-user-drag:none}
  100%{opacity:0;transform:scale(1)}
 }
 @media(prefers-reduced-motion:reduce){.answer-burst{animation:none}}
-</style></head><body><div class="title-scene" aria-hidden="true"></div>
+</style><link rel="preload" as="image" href="answer-reactions.webp"></head><body><div class="title-scene" aria-hidden="true"></div>
 <main id="app">
 <section id="home" aria-label="都道府県クエスト">
 
@@ -363,7 +365,7 @@ function showAnswerBurst(correct){
  const burst=document.createElement("div");
  burst.className="answer-burst "+(correct?"answer-burst-correct":"answer-burst-wrong");
  burst.setAttribute("aria-hidden","true");
- burst.innerHTML='<span class="burst-mark"></span>'+companions(correct?"cheer":"map");
+ burst.innerHTML='<span class="burst-mark"></span><span class="burst-characters"></span>';
  document.body.append(burst);
  window.setTimeout(()=>burst.remove(),980);
 }
