@@ -105,6 +105,21 @@ button img,#home img{-webkit-user-drag:none}
 /* Fit the game canvas to the stable mobile viewport, as in Kanji Quest. */
 #app{height:100dvh;display:grid;place-items:center}
 #panel{width:var(--panel-width,100%);height:var(--panel-height,100%);max-height:none;zoom:var(--panel-scale,1)}
+/* Keep a centered portrait canvas when a phone is turned sideways. */
+.fit-portrait #home{
+ position:relative;inset:auto;width:var(--panel-width);height:var(--panel-height);
+ zoom:var(--panel-scale,1);container-type:size;
+ --menu-h:clamp(154px,27cqh,212px);--menu-bottom:3cqh;
+}
+.fit-portrait .title-menu{left:50%;width:94cqw}
+.fit-portrait #home .title-emblem{
+ left:50%;top:3.5cqh;width:min(80cqw,47cqh);height:24cqh;
+}
+.fit-portrait .title-party{
+ left:50%;bottom:calc(var(--menu-h) + var(--menu-bottom) + 1cqh);
+ height:min(44cqh,87cqw);max-width:92cqw;
+}
+.fit-portrait .title-studio{left:14px;top:9px}
 #panel header{padding-top:max(6px,env(safe-area-inset-top))}
 #panel #body{padding-bottom:max(14px,env(safe-area-inset-bottom))}
 @media(pointer:coarse) and (display-mode:browser){
@@ -504,15 +519,18 @@ function fitGamePanel(){
  const app=document.getElementById("app");
  const viewport=window.visualViewport;
  const available=viewport?.scale===1?Math.min(app.clientHeight,viewport.height):app.clientHeight;
- const mobile=window.matchMedia("(max-width:600px)").matches;
+ const portraitCanvas=window.matchMedia("(pointer:coarse) and (orientation:landscape) and (max-height:600px)").matches;
+ const mobile=portraitCanvas||window.matchMedia("(max-width:600px)").matches;
  const scale=Math.min(1,available/(mobile?650:740));
  if(!scale)return;
+ app.classList.toggle("fit-portrait",portraitCanvas);
  app.style.setProperty("--panel-scale",scale);
- app.style.setProperty("--panel-width",app.clientWidth/scale+"px");
+ app.style.setProperty("--panel-width",(portraitCanvas?390:app.clientWidth/scale)+"px");
  app.style.setProperty("--panel-height",available/scale+"px");
 }
 fitGamePanel();
 window.addEventListener("resize",fitGamePanel);
+window.addEventListener("pageshow",fitGamePanel);
 window.visualViewport?.addEventListener("resize",fitGamePanel);
 </script><dialog id="credits"><h2>地図の出典</h2><p>行政区域は国土交通省「国土数値情報（行政区域データ、2023年）」を加工し、琵琶湖はNatural Earthの湖岸線を使用しています。沖縄は別枠で、一部の離島は表示範囲外です。</p><a href="https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-v3_1.html">国土数値情報・行政区域データ</a><details><summary>GFDL ライセンス</summary><pre style="white-space:pre-wrap">
                 GNU Free Documentation License
