@@ -264,8 +264,25 @@ button img,#home img{-webkit-user-drag:none}
 #panel .ranking-name-setting{display:grid;gap:3px;justify-items:start;text-align:left;padding:9px 12px}
 .ranking-name-setting strong{font-size:1.1em;overflow-wrap:anywhere;min-width:0;max-width:100%}
 .ranking-name-setting small{color:#40586c;font-weight:400}
+
+.quest-brand,.quest-intro{position:fixed;inset:0;width:100%;height:100%;z-index:1000}
+.quest-brand{display:grid;place-items:center;border:0;border-radius:0;padding:0;background:#fff;box-shadow:none}
+.quest-brand img{width:min(32%,145px);height:auto;animation:quest-brand-in .55s ease both}
+@keyframes quest-brand-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.quest-brand img{animation:none}}
+.quest-intro{box-sizing:border-box;display:grid;place-items:center;padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));background:#0b2432}
+.quest-intro-card{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(16px,5dvh,52px);width:min(100%,560px);height:100%;border:1px solid #6e959e;border-radius:5px;overflow:hidden;background:linear-gradient(0deg,#091e2d8c,transparent 68%),url("trail-landscape.webp") center / cover no-repeat;box-shadow:0 0 24px #07151b}
+.quest-intro-card h1{margin:0;width:94%;height:min(40dvh,320px)}
+.quest-intro-card h1 img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 6px 8px #0d2438aa)}
+.quest-start{width:min(78%,360px);min-height:48px;padding:clamp(8px,1.6dvh,17px) 16px;border:3px solid #f2cc69;border-radius:18px;background:linear-gradient(#3985d0,#133765);box-shadow:0 5px 0 #563417,0 10px 18px #101c35a0;color:white;font:900 clamp(19px,4dvh,30px) system-ui,sans-serif;text-shadow:0 2px 3px #112d4f}
+.quest-start:focus-visible,.quest-brand:focus-visible{outline:3px solid #e6b43d;outline-offset:4px}
 </style><link rel="preload" as="image" href="answer-reactions.webp"></head><body><div class="title-scene" aria-hidden="true"></div>
-<main id="app">
+<button type="button" class="quest-brand" id="quest-brand" aria-label="KAIRI studio。タップでタイトルへ"><img src="https://kairi-studio.github.io/kuku-collect/assets/kairi-studio-logo.png" alt="KAIRI studio"></button>
+<section class="quest-intro" id="quest-intro" aria-label="都道府県クエストのタイトル" hidden><div class="quest-intro-card">
+<h1><img src="quest-logo.webp" width="920" height="523" alt="都道府県クエスト"></h1>
+<button type="button" class="quest-start" id="quest-start">はじめる</button>
+</div></section>
+<main id="app" inert>
 <section id="home" aria-label="都道府県クエスト">
 
 <div class="title-party" aria-hidden="true"><img src="trail-explorers.webp" alt=""></div>
@@ -425,7 +442,7 @@ try{
 }catch{}
 
 function syncTitleMusic(){
- if(home.hidden||document.hidden||!records.sound){
+ if(!brandScreen.hidden||(home.hidden&&introScreen.hidden)||document.hidden||!records.sound){
   titleBgm.pause();
  }else if(titleBgm.paused){
   void titleBgm.play().catch(()=>{});
@@ -480,9 +497,24 @@ document.addEventListener("visibilitychange",()=>{
 });
 document.addEventListener("click",event=>{
  const control=event.target.closest("button, a");
- if(control&&!control.matches(".answer, :disabled"))playSound("tap");
+ if(control&&!control.matches(".answer, .quest-brand, :disabled"))playSound("tap");
 },true);
 document.addEventListener("click",()=>syncTitleMusic());
+const brandScreen=$("#quest-brand"),introScreen=$("#quest-intro"),introStart=$("#quest-start"),gameApp=$("#app");
+function showQuestTitle(){
+ if(brandScreen.hidden)return;
+ brandScreen.hidden=true;
+ introScreen.hidden=false;
+ introStart.focus({preventScroll:true});
+ syncTitleMusic();
+}
+brandScreen.onclick=showQuestTitle;
+introStart.onclick=()=>{
+ introScreen.hidden=true;
+ gameApp.inert=false;
+ home.querySelector(".title-menu button").focus({preventScroll:true});
+};
+setTimeout(showQuestTitle,matchMedia("(prefers-reduced-motion: reduce)").matches?450:1250);
 syncTitleMusic();
 function map(target,onPick,highlight,wrong=0,lockedRegion=null){
  const selectable=id=>lockedRegion===null||region(id)===lockedRegion;
