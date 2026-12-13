@@ -423,12 +423,14 @@ leaveDialog.addEventListener("close",()=>{
 const titleBgm=new Audio("./audio/title-bgm.mp3");
 titleBgm.preload="metadata";
 titleBgm.loop=true;
-titleBgm.volume=.18;
+titleBgm.volume=.14;
+// Start just before the music becomes audible in the opening.
+titleBgm.currentTime=2.65;
 
 const effects={
  tap:{volume:.35*.75,clip:new Audio("./audio/tap.mp3")},
  correct:{volume:.55*.75,clip:new Audio("./audio/correct.mp3")},
- wrong:{volume:.40*.75,clip:new Audio("./audio/wrong.mp3")}
+ wrong:{volume:.54*.75,clip:new Audio("./audio/wrong.mp3")}
 };
 let effectsContext;
 for(const effect of Object.values(effects)){
