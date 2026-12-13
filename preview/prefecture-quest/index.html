@@ -276,12 +276,31 @@ button img,#home img{-webkit-user-drag:none}
 .quest-intro-card h1 img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 6px 8px #0d2438aa)}
 .quest-start{width:min(78%,360px);min-height:48px;padding:clamp(8px,1.6dvh,17px) 16px;border:3px solid #f2cc69;border-radius:18px;background:linear-gradient(#3985d0,#133765);box-shadow:0 5px 0 #563417,0 10px 18px #101c35a0;color:white;font:900 clamp(19px,4dvh,30px) system-ui,sans-serif;text-shadow:0 2px 3px #112d4f}
 .quest-start:focus-visible,.quest-brand:focus-visible{outline:3px solid #e6b43d;outline-offset:4px}
+
+.quest-brand{z-index:1001;animation:quest-brand-fade 3s ease both;animation-play-state:paused}
+.quest-brand img{animation:quest-brand-float 2.7s ease-in-out both;animation-play-state:paused}
+.quest-intro-card h1,.quest-start{position:relative;z-index:1}
+.quest-intro-card h1{animation:quest-title-reveal .9s ease 4.15s both;animation-play-state:paused}
+.quest-start{animation:quest-title-reveal .9s ease 4.25s both;animation-play-state:paused}
+.quest-intro-card .title-petals{z-index:0}
+.quest-opening .quest-brand,.quest-opening .quest-brand img,.quest-opening .quest-intro-card h1,.quest-opening .quest-start{animation-play-state:running}
+.quest-title-skip .quest-intro-card h1,.quest-title-skip .quest-start{animation:none}
+@keyframes quest-brand-fade{0%,72%{opacity:1}100%{opacity:0}}
+@keyframes quest-brand-float{0%{opacity:0;transform:translateY(18px) scale(.97)}20%{opacity:1;transform:translateY(0)}68%{opacity:1;transform:translateY(-4px)}100%{opacity:0;transform:translateY(-14px) scale(1.02)}}
+@keyframes quest-title-reveal{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+.quest-shutter{position:fixed;inset:0;z-index:1100;overflow:hidden;pointer-events:none}
+.quest-shutter span{position:absolute;left:0;right:0;height:51%;background:#02070c}
+.quest-shutter span:first-child{top:0;transform:translateY(-101%)}
+.quest-shutter span:last-child{bottom:0;transform:translateY(101%)}
+@media(prefers-reduced-motion:reduce){.quest-brand,.quest-brand img,.quest-intro-card h1,.quest-start{animation:none}}
 </style><link rel="preload" as="image" href="answer-reactions.webp"></head><body><div class="title-scene" aria-hidden="true"></div>
 <button type="button" class="quest-brand" id="quest-brand" aria-label="KAIRI studio。タップでタイトルへ"><img src="https://kairi-studio.github.io/kuku-collect/assets/kairi-studio-logo.png" alt="KAIRI studio"></button>
-<section class="quest-intro" id="quest-intro" aria-label="都道府県クエストのタイトル" hidden><div class="quest-intro-card">
+<section class="quest-intro" id="quest-intro" aria-label="都道府県クエストのタイトル" inert><div class="quest-intro-card">
+<div class="title-petals" aria-hidden="true"><i style="--left:3%;--fall:7s;--delay:-0.0s;--drift:16px;--size:7px"></i><i style="--left:40%;--fall:8s;--delay:-3.1s;--drift:27px;--size:9px"></i><i style="--left:77%;--fall:9s;--delay:-6.2s;--drift:38px;--size:11px"></i><i style="--left:14%;--fall:10s;--delay:-0.2s;--drift:49px;--size:13px"></i><i style="--left:51%;--fall:11s;--delay:-3.3s;--drift:16px;--size:15px"></i><i style="--left:88%;--fall:7s;--delay:-6.4s;--drift:27px;--size:7px"></i><i style="--left:25%;--fall:8s;--delay:-0.4s;--drift:38px;--size:9px"></i><i style="--left:62%;--fall:9s;--delay:-3.5s;--drift:49px;--size:11px"></i><i style="--left:99%;--fall:10s;--delay:-6.6s;--drift:16px;--size:13px"></i><i style="--left:36%;--fall:11s;--delay:-0.6s;--drift:27px;--size:15px"></i><i style="--left:73%;--fall:7s;--delay:-3.7s;--drift:38px;--size:7px"></i><i style="--left:10%;--fall:8s;--delay:-6.8s;--drift:49px;--size:9px"></i><i style="--left:47%;--fall:9s;--delay:-0.8s;--drift:16px;--size:11px"></i><i style="--left:84%;--fall:10s;--delay:-3.9s;--drift:27px;--size:13px"></i><i style="--left:21%;--fall:11s;--delay:-7.0s;--drift:38px;--size:15px"></i><i style="--left:58%;--fall:7s;--delay:-1.0s;--drift:49px;--size:7px"></i><i style="--left:95%;--fall:8s;--delay:-4.1s;--drift:16px;--size:9px"></i><i style="--left:32%;--fall:9s;--delay:-7.2s;--drift:27px;--size:11px"></i></div>
 <h1><img src="quest-logo.webp" width="920" height="523" alt="都道府県クエスト"></h1>
-<button type="button" class="quest-start" id="quest-start">はじめる</button>
+<button type="button" class="quest-start" id="quest-start" disabled>はじめる</button>
 </div></section>
+<div class="quest-shutter" id="quest-shutter" aria-hidden="true" hidden><span></span><span></span></div>
 <main id="app" inert>
 <section id="home" aria-label="都道府県クエスト">
 
@@ -501,20 +520,62 @@ document.addEventListener("click",event=>{
 },true);
 document.addEventListener("click",()=>syncTitleMusic());
 const brandScreen=$("#quest-brand"),introScreen=$("#quest-intro"),introStart=$("#quest-start"),gameApp=$("#app");
-function showQuestTitle(){
+const shutter=$("#quest-shutter");
+const reducedOpening=matchMedia("(prefers-reduced-motion: reduce)");
+function finishBrandScreen(){
  if(brandScreen.hidden)return;
  brandScreen.hidden=true;
- introScreen.hidden=false;
- introStart.focus({preventScroll:true});
  syncTitleMusic();
 }
-brandScreen.onclick=showQuestTitle;
-introStart.onclick=()=>{
+function enableQuestStart(){
+ if(!introStart.disabled||introScreen.hidden)return;
+ introScreen.inert=false;
+ introStart.disabled=false;
+ introStart.focus({preventScroll:true});
+}
+brandScreen.onclick=()=>{
+ document.body.classList.add("quest-title-skip");
+ finishBrandScreen();
+ enableQuestStart();
+};
+document.body.classList.add("quest-opening");
+setTimeout(finishBrandScreen,reducedOpening.matches?450:3000);
+setTimeout(enableQuestStart,reducedOpening.matches?450:5150);
+
+function openQuestHome(){
  introScreen.hidden=true;
  gameApp.inert=false;
  home.querySelector(".title-menu button").focus({preventScroll:true});
+}
+introStart.onclick=async()=>{
+ if(introStart.disabled)return;
+ introStart.disabled=true;
+ syncTitleMusic();
+ if(reducedOpening.matches||typeof shutter.firstElementChild.animate!=="function"){
+  openQuestHome();
+  return;
+ }
+ const panels=[...shutter.children];
+ const offsets=["translateY(-101%)","translateY(101%)"];
+ const closed="translateY(0)";
+ const easing="cubic-bezier(.65,0,.35,1)";
+ shutter.hidden=false;
+ const animations=[];
+ try{
+  panels.forEach((panel,i)=>animations.push(panel.animate([{transform:offsets[i]},{transform:closed}],{duration:230,easing,fill:"forwards"})));
+  await Promise.all(animations.map(animation=>animation.finished));
+  openQuestHome();
+  await new Promise(resolve=>setTimeout(resolve,90));
+  const opening=panels.map((panel,i)=>panel.animate([{transform:closed},{transform:offsets[i]}],{duration:250,easing,fill:"forwards"}));
+  animations.push(...opening);
+  await Promise.all(opening.map(animation=>animation.finished));
+ }catch{
+  if(!introScreen.hidden)openQuestHome();
+ }finally{
+  shutter.hidden=true;
+  animations.forEach(animation=>animation.cancel());
+ }
 };
-setTimeout(showQuestTitle,matchMedia("(prefers-reduced-motion: reduce)").matches?450:1250);
 syncTitleMusic();
 function map(target,onPick,highlight,wrong=0,lockedRegion=null){
  const selectable=id=>lockedRegion===null||region(id)===lockedRegion;
