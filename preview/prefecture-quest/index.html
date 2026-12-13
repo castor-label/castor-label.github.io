@@ -264,6 +264,8 @@ button img,#home img{-webkit-user-drag:none}
 #panel .ranking-name-setting{display:grid;gap:3px;justify-items:start;text-align:left;padding:9px 12px}
 .ranking-name-setting strong{font-size:1.1em;overflow-wrap:anywhere;min-width:0;max-width:100%}
 .ranking-name-setting small{color:#40586c;font-weight:400}
+.title-sound{position:absolute;z-index:3;top:max(9px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));min-height:36px;padding:4px 10px;border:2px solid #50676b;border-radius:999px;background:#fff8e8;color:#263d43;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.title-sound:focus-visible{outline:3px solid #123f51;outline-offset:2px}
 </style><link rel="preload" as="image" href="answer-reactions.webp"></head><body><div class="title-scene" aria-hidden="true"></div>
 <main id="app">
 <section id="home" aria-label="都道府県クエスト">
@@ -271,6 +273,7 @@ button img,#home img{-webkit-user-drag:none}
 <div class="title-party" aria-hidden="true"><img src="trail-explorers.webp" alt=""></div>
 <div class="title-petals" aria-hidden="true"><i style="--left:3%;--fall:7s;--delay:-0.0s;--drift:16px;--size:7px"></i><i style="--left:40%;--fall:8s;--delay:-3.1s;--drift:27px;--size:9px"></i><i style="--left:77%;--fall:9s;--delay:-6.2s;--drift:38px;--size:11px"></i><i style="--left:14%;--fall:10s;--delay:-0.2s;--drift:49px;--size:13px"></i><i style="--left:51%;--fall:11s;--delay:-3.3s;--drift:16px;--size:15px"></i><i style="--left:88%;--fall:7s;--delay:-6.4s;--drift:27px;--size:7px"></i><i style="--left:25%;--fall:8s;--delay:-0.4s;--drift:38px;--size:9px"></i><i style="--left:62%;--fall:9s;--delay:-3.5s;--drift:49px;--size:11px"></i><i style="--left:99%;--fall:10s;--delay:-6.6s;--drift:16px;--size:13px"></i><i style="--left:36%;--fall:11s;--delay:-0.6s;--drift:27px;--size:15px"></i><i style="--left:73%;--fall:7s;--delay:-3.7s;--drift:38px;--size:7px"></i><i style="--left:10%;--fall:8s;--delay:-6.8s;--drift:49px;--size:9px"></i><i style="--left:47%;--fall:9s;--delay:-0.8s;--drift:16px;--size:11px"></i><i style="--left:84%;--fall:10s;--delay:-3.9s;--drift:27px;--size:13px"></i><i style="--left:21%;--fall:11s;--delay:-7.0s;--drift:38px;--size:15px"></i><i style="--left:58%;--fall:7s;--delay:-1.0s;--drift:49px;--size:7px"></i><i style="--left:95%;--fall:8s;--delay:-4.1s;--drift:16px;--size:9px"></i><i style="--left:32%;--fall:9s;--delay:-7.2s;--drift:27px;--size:11px"></i></div>
 <span class="title-studio">KAIRI STUDIO</span>
+<button type="button" class="title-sound" id="title-sound" aria-pressed="false">♪ 音をならす</button>
 <h1 class="title-emblem"><img src="quest-logo.webp" width="920" height="523" alt="都道府県クエスト"></h1>
 <nav class="title-menu" aria-label="ゲームメニュー"><button data-mode="learn" aria-label="おぼえる"><span class="mode-icon" aria-hidden="true"></span><span class="mode-name">おぼえる<small>地方ごとに おぼえる</small></span></button><button data-mode="ten" aria-label="チャレンジ"><span class="mode-icon" aria-hidden="true"></span><span class="mode-name">チャレンジ<small>ランダム10問</small></span></button><button data-mode="all" aria-label="全国制覇"><span class="mode-icon" aria-hidden="true"></span><span class="mode-name"><ruby>全国制覇<rt>ぜんこくせいは</rt></ruby><small>47都道府県に挑戦</small></span></button><button data-mode="review" aria-label="復習"><span class="mode-icon" aria-hidden="true"></span><span class="mode-name"><ruby>復習<rt>ふくしゅう</rt></ruby><small>まちがい直し</small></span></button><button data-mode="rank" aria-label="ランキング"><span class="mode-icon" aria-hidden="true"></span><span class="mode-name">ランキング</span></button><button data-mode="settings" aria-label="設定・記録の復元"><span class="mode-icon" aria-hidden="true"></span><span class="mode-name"><ruby>設定<rt>せってい</rt></ruby></span></button></nav></section>
 <section id="panel" hidden><header><button id="back" type="button" aria-label="タイトルへ戻る" title="タイトルへ戻る"><svg class="ui-line" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 12H5m7-7-7 7 7 7"/></svg></button><strong id="mode"></strong><span id="count"></span></header><div id="body"></div></section>
@@ -351,13 +354,13 @@ const reading=(word,kana)=>kana?'<ruby>'+word+'<rt>'+kana+'</rt></ruby>':word;
 const ruby=id=>'<ruby>'+names[id-1]+'<rt>'+readings[id-1]+'</rt></ruby>';
 const clock=ms=>(ms/1000).toFixed(1)+"秒";
 const compare=(a,b)=>b.correct-a.correct||Number(b.answerOnly===true)-Number(a.answerOnly===true)||a.ms-b.ms;
-let round=null, active="", audio, timer, enlarged=true;
+let round=null, active="", timer, enlarged=true;
 function button(text,fn,parent=body,kind="btn"){const b=document.createElement("button");b.type="button";b.className=kind;if(["次の問題へ","次の県へ","結果を見る"].includes(text))b.classList.add("nav-next");if(text==="タイトルへ")b.classList.add("nav-home");b.innerHTML=text;b.onclick=fn;parent.append(b);return b}
 function menu(){
- clearInterval(timer);round=null;active="";panel.hidden=true;home.hidden=false;home.querySelector("button").focus({preventScroll:true});
+ clearInterval(timer);round=null;active="";panel.hidden=true;home.hidden=false;home.querySelector(".title-menu button").focus({preventScroll:true});syncTitleMusic();
 }
 function screen(mode,title,count=""){
- active=mode;panel.classList.remove("quiz-panel");panel.dataset.screen=mode;home.hidden=true;panel.hidden=false;$("#mode").innerHTML=reading(modes[mode],modeReadings[mode]);$("#count").textContent=count;body.innerHTML='<h1 tabindex="-1">'+title+'</h1>';panel.scrollTop=0;body.firstChild.focus({preventScroll:true});
+ active=mode;panel.classList.remove("quiz-panel");panel.dataset.screen=mode;home.hidden=true;panel.hidden=false;syncTitleMusic();$("#mode").innerHTML=reading(modes[mode],modeReadings[mode]);$("#count").textContent=count;body.innerHTML='<h1 tabindex="-1">'+title+'</h1>';panel.scrollTop=0;body.firstChild.focus({preventScroll:true});
 }
 const leaveDialog=document.createElement("dialog");
 leaveDialog.className="leave-dialog";
@@ -384,10 +387,71 @@ leaveDialog.addEventListener("close",()=>{
  if(round&&round===pausedRound&&round.questionStarted!==null)round.questionStarted+=performance.now()-pausedAt;
  pausedRound=null;
 });
-function chime(ok){
- if(!records.sound)return;
- try{audio??=new (window.AudioContext||window.webkitAudioContext)();audio.resume().catch(()=>{});(ok?[659,880,1047]:[349,294]).forEach((freq,i)=>{const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+i*.075;o.frequency.value=freq;o.connect(g);g.connect(audio.destination);g.gain.setValueAtTime(.045,t);g.gain.exponentialRampToValueAtTime(.001,t+.15);o.start(t);o.stop(t+.16)})}catch{}
+const titleBgm=new Audio("./audio/title-bgm.mp3");
+titleBgm.preload="none";
+titleBgm.loop=true;
+titleBgm.volume=.18;
+
+const effects={
+ tap:new Audio("./audio/tap.mp3"),
+ correct:new Audio("./audio/correct.mp3"),
+ wrong:new Audio("./audio/wrong.mp3")
+};
+effects.tap.volume=.35*.75;
+effects.correct.volume=.55*.75;
+effects.wrong.volume=.40*.75;
+
+const soundButton=$("#title-sound");
+let titlePlayback;
+function updateTitleSound(){
+ const playing=records.sound&&!titleBgm.paused;
+ soundButton.textContent=playing?"♪ 音オン":records.sound?"♪ 音をならす":"♪ 音オフ";
+ soundButton.setAttribute("aria-pressed",String(playing));
 }
+function syncTitleMusic(){
+ if(home.hidden||document.hidden||!records.sound){
+  titleBgm.pause();
+  updateTitleSound();
+  return;
+ }
+ if(titleBgm.paused&&!titlePlayback){
+  titlePlayback=titleBgm.play().catch(()=>{}).finally(()=>{titlePlayback=null;updateTitleSound()});
+ }
+}
+function playSound(name){
+ if(!records.sound||document.hidden)return;
+ const clip=effects[name];
+ if(name!=="tap"){
+  effects.tap.pause();
+  effects.correct.pause();
+  effects.wrong.pause();
+ }
+ clip.currentTime=0;
+ void clip.play().catch(()=>{});
+}
+function setGameSound(enabled){
+ records.sound=enabled;
+ save();
+ if(!enabled)Object.values(effects).forEach(clip=>clip.pause());
+ syncTitleMusic();
+ updateTitleSound();
+}
+soundButton.onclick=()=>setGameSound(!records.sound||titleBgm.paused);
+titleBgm.addEventListener("playing",updateTitleSound);
+titleBgm.addEventListener("pause",updateTitleSound);
+document.addEventListener("visibilitychange",()=>{
+ if(document.hidden)Object.values(effects).forEach(clip=>clip.pause());
+ syncTitleMusic();
+});
+document.addEventListener("click",event=>{
+ const control=event.target.closest("button, a");
+ if(control&&control!==soundButton&&!control.matches(".answer, :disabled"))playSound("tap");
+},true);
+document.addEventListener("click",event=>{
+ if(!event.target.closest("button, a"))syncTitleMusic();
+});
+updateTitleSound();
+syncTitleMusic();
 function map(target,onPick,highlight,wrong=0,lockedRegion=null){
  const selectable=id=>lockedRegion===null||region(id)===lockedRegion;
  const box=document.createElement("div");box.className="map";box.append($("#atlas").content.cloneNode(true));body.append(box);
@@ -552,7 +616,7 @@ function question(){
  r.answered=true;
  showQuizTime(r,r.elapsed);
  if(r.index===r.order.length-1){clearInterval(timer);r.ms=Math.round(r.elapsed)}
- const ok=n===id;chime(ok);
+ const ok=n===id;playSound(ok?"correct":"wrong");
  if(ok){r.correct++;if(r.mode==="review")records.missed=records.missed.filter(x=>x!==id)}else{add(r.missed,id);add(records.missed,id)}
  save();svg.querySelector('[data-code="'+id+'"]')?.classList.add("target");if(!ok)svg.querySelector('[data-code="'+n+'"]')?.classList.add("wrong");
  body.firstElementChild.querySelector('.companions').className='companions companions-'+(ok?'cheer':'map');
@@ -608,7 +672,7 @@ function rankings(mode="ten"){
  void window.monthlyBoard(mode,standings);
 }
 function settings(){
- screen("settings","音と きろく");button("ゲームの音　"+(records.sound?"オン":"オフ"),()=>{records.sound=!records.sound;save();chime(true);settings()});
+ screen("settings","音と きろく");button("ゲームの音　"+(records.sound?"オン":"オフ"),()=>{setGameSound(!records.sound);if(records.sound)playSound("tap");settings()});
  const nickname=button('<span>ランキングの なまえ</span><strong></strong><small></small>',()=>window.editRankingName(updateNickname),body,"btn ranking-name-setting");
  function updateNickname(){
   const name=window.getRankingName();
@@ -623,9 +687,9 @@ function settings(){
  body.append(picker);
  button("ファイルから きろくを もどす",()=>{picker.value="";picker.click()});
  body.insertAdjacentHTML("beforeend",'<p role="status" id="restore"></p><button class="btn" onclick="credits.showModal()">地図の出典</button>');
- picker.onchange=async e=>{try{const file=e.target.files[0];if(!file)return;if(file.size>100000)throw Error();const data=JSON.parse(await file.text());if(!valid(data))throw Error();if(!confirm("このファイルの きろくに 入れかえる？"))return;records=data;Object.values(records.scores).forEach(a=>a.sort(compare));save();$("#restore").textContent=storageError?"読みこんだよ。このブラウザには きろくを残せません。":"きろくを もどしました。"}catch{$("#restore").textContent="都道府県クエストの記録ファイルを選んでね。"}};
+ picker.onchange=async e=>{try{const file=e.target.files[0];if(!file)return;if(file.size>100000)throw Error();const data=JSON.parse(await file.text());if(!valid(data))throw Error();if(!confirm("このファイルの きろくに 入れかえる？"))return;records=data;Object.values(records.scores).forEach(a=>a.sort(compare));setGameSound(records.sound);$("#restore").textContent=storageError?"読みこんだよ。このブラウザには きろくを残せません。":"きろくを もどしました。"}catch{$("#restore").textContent="都道府県クエストの記録ファイルを選んでね。"}};
 }
-home.querySelectorAll("button").forEach(b=>b.onclick=()=>{const m=b.dataset.mode;if(m==="learn")learnMenu();else if(m==="rank")rankings();else if(m==="settings")settings();else begin(m)});
+home.querySelectorAll(".title-menu button").forEach(b=>b.onclick=()=>{const m=b.dataset.mode;if(m==="learn")learnMenu();else if(m==="rank")rankings();else if(m==="settings")settings();else begin(m)});
 
 function fitGamePanel(){
  const app=document.getElementById("app");
