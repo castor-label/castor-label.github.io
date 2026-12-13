@@ -261,6 +261,9 @@ button img,#home img{-webkit-user-drag:none}
 .ranking-name-dialog [data-save]{-webkit-appearance:none;appearance:none;min-height:44px;background:#584178;color:#fff;border-color:#584178;font-weight:700;touch-action:manipulation}
 .ranking-name-dialog [data-cancel]{-webkit-appearance:none;appearance:none;min-height:44px;color:#163553;touch-action:manipulation}
 .ranking-name-dialog [role="status"]:empty{display:none}
+#panel .ranking-name-setting{display:grid;gap:3px;justify-items:start;text-align:left;padding:9px 12px}
+.ranking-name-setting strong{font-size:1.1em;overflow-wrap:anywhere;min-width:0;max-width:100%}
+.ranking-name-setting small{color:#40586c;font-weight:400}
 </style><link rel="preload" as="image" href="answer-reactions.webp"></head><body><div class="title-scene" aria-hidden="true"></div>
 <main id="app">
 <section id="home" aria-label="都道府県クエスト">
@@ -606,7 +609,13 @@ function rankings(mode="ten"){
 }
 function settings(){
  screen("settings","音と きろく");button("ゲームの音　"+(records.sound?"オン":"オフ"),()=>{records.sound=!records.sound;save();chime(true);settings()});
- button("ランキングの なまえ",()=>window.editRankingName());
+ const nickname=button('<span>ランキングの なまえ</span><strong></strong><small></small>',()=>window.editRankingName(updateNickname),body,"btn ranking-name-setting");
+ function updateNickname(){
+  const name=window.getRankingName();
+  nickname.querySelector("strong").textContent=name||"未設定";
+  nickname.querySelector("small").textContent=name?"自動登録オン · かえる":"自動登録オフ · なまえを きめる";
+ }
+ updateNickname();
  body.insertAdjacentHTML("beforeend","<p>このブラウザに記録を保存します。機種変更の前に、きろくを ファイルに残してね。</p>");
  button("きろくを ファイルに残す",()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(records)],{type:"application/json"})),a=document.createElement("a");a.href=url;a.download="kairi-prefecture-quest.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});
  const picker=document.createElement("input");
@@ -670,7 +679,8 @@ window.visualViewport?.addEventListener("resize",fitGamePanel);
   nameStatus.textContent="";
   nameDialog.showModal();
  }
- window.editRankingName=()=>editName();
+ window.getRankingName=()=>playerName;
+ window.editRankingName=editName;
  function saveName(){
   const name=nameInput.value.trim();
   if(Array.from(name).length>8){nameStatus.textContent="ニックネームは8文字までです。";return}
